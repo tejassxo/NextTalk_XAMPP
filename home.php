@@ -6,7 +6,6 @@ if (!isset($_SESSION['user_id'])) {
 }
 include 'includes/header.php';
 
-// Generate first letter of username for avatar
 $firstLetter = strtoupper(substr($_SESSION['username'], 0, 1));
 ?>
 
@@ -21,22 +20,15 @@ $firstLetter = strtoupper(substr($_SESSION['username'], 0, 1));
             <a href="logout.php" class="logout-btn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></a>
         </header>
         
+        <!-- Target wrappers for Dynamic DOM Injection -->
         <div class="sidebar-section">
             <h3>Workspaces (Discord)</h3>
-            <!-- Note the 'active' class on the first item -->
-            <div class="contact-item active" onclick="switchChat('channel', 1, 'general', this)">
-                <i class="fa-solid fa-hashtag"></i> general
-            </div>
-            <div class="contact-item" onclick="switchChat('channel', 2, 'development', this)">
-                <i class="fa-solid fa-hashtag"></i> development
-            </div>
+            <div id="channelsContainer"></div>
         </div>
 
         <div class="sidebar-section">
             <h3>Direct Messages</h3>
-            <div class="contact-item" onclick="switchChat('dm', 2, 'Bravo', this)">
-                <i class="fa-solid fa-user"></i> Bravo
-            </div>
+            <div id="dmsContainer"></div>
         </div>
     </aside>
 
@@ -45,8 +37,8 @@ $firstLetter = strtoupper(substr($_SESSION['username'], 0, 1));
         <header class="chat-header">
             <div class="chat-avatar" id="activeChatAvatar"><i class="fa-solid fa-hashtag"></i></div>
             <div class="chat-header-info">
-                <h3 id="activeChatName">general</h3>
-                <span id="activeChatStatus">Workspace Channel</span>
+                <h3 id="activeChatName">Select a Conversation</h3>
+                <span id="activeChatStatus">Waiting...</span>
             </div>
         </header>
         
