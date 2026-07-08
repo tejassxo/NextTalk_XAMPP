@@ -1,47 +1,72 @@
 <?php
 session_start();
-// Security Check: If no active session, kick to login page
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit();
 }
 include 'includes/header.php';
+
+// Generate first letter of username for avatar
+$firstLetter = strtoupper(substr($_SESSION['username'], 0, 1));
 ?>
 
 <div class="app-container">
+    <!-- LEFT SIDEBAR -->
     <aside class="sidebar">
         <header class="sidebar-header">
-            <h2>Profile: <?php echo htmlspecialchars($_SESSION['username']); ?></h2>
-            <a href="logout.php" class="logout-btn">Logout</a>
+            <div class="profile-info">
+                <div class="avatar me"><?php echo $firstLetter; ?></div>
+                <h2><?php echo htmlspecialchars($_SESSION['username']); ?></h2>
+            </div>
+            <a href="logout.php" class="logout-btn" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></a>
         </header>
         
         <div class="sidebar-section">
             <h3>Workspaces (Discord)</h3>
-            <div class="contact-item" onclick="switchChat('channel', 1, '#general')"># general</div>
-            <div class="contact-item" onclick="switchChat('channel', 2, '#development')"># development</div>
+            <!-- Note the 'active' class on the first item -->
+            <div class="contact-item active" onclick="switchChat('channel', 1, 'general', this)">
+                <i class="fa-solid fa-hashtag"></i> general
+            </div>
+            <div class="contact-item" onclick="switchChat('channel', 2, 'development', this)">
+                <i class="fa-solid fa-hashtag"></i> development
+            </div>
         </div>
 
         <div class="sidebar-section">
-            <h3>Direct Messages (WhatsApp)</h3>
-            <div class="contact-item" onclick="switchChat('dm', 2, 'Bravo')">Bravo</div>
+            <h3>Direct Messages</h3>
+            <div class="contact-item" onclick="switchChat('dm', 2, 'Bravo', this)">
+                <i class="fa-solid fa-user"></i> Bravo
+            </div>
         </div>
     </aside>
 
+    <!-- RIGHT CHAT AREA -->
     <main class="chat-area">
         <header class="chat-header">
-            <h3 id="activeChatName">Select a chat</h3>
+            <div class="chat-avatar" id="activeChatAvatar"><i class="fa-solid fa-hashtag"></i></div>
+            <div class="chat-header-info">
+                <h3 id="activeChatName">general</h3>
+                <span id="activeChatStatus">Workspace Channel</span>
+            </div>
         </header>
         
-        <div class="chat-messages" id="chatBox"></div>
+        <div class="chat-messages" id="chatBox">
+            <!-- Messages render here -->
+        </div>
 
         <div class="chat-input-area">
-            <input type="text" id="messageInput" placeholder="Type a message...">
-            <button id="sendBtn">Send</button>
+            <button class="icon-btn"><i class="fa-regular fa-face-smile"></i></button>
+            <button class="icon-btn"><i class="fa-solid fa-paperclip"></i></button>
+            
+            <div class="input-wrapper">
+                <input type="text" id="messageInput" placeholder="Type a message...">
+            </div>
+            
+            <button class="icon-btn" id="sendBtn"><i class="fa-solid fa-paper-plane"></i></button>
         </div>
     </main>
 </div>
 
-<!-- Inject the session ID into JS dynamically so it knows who is logged in -->
 <script>
     const myUserId = <?php echo $_SESSION['user_id']; ?>;
 </script>
