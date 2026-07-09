@@ -10,19 +10,24 @@ if (isset($_SESSION['user_id'])) {
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = trim($_POST['username']);
+    $login_input = trim($_POST['login_input']);
+    $password = $_POST['password'] ?? '';
     
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ?");
-    $stmt->execute([$username]);
-    $user = $stmt->fetch();
-    
-    if ($user) {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['username'] = $user['username'];
-        header("Location: home.php");
-        exit();
+    if (empty($login_input) || empty($password)) {
+        $error = "Username/Mobile Number and Password cannot be empty.";
     } else {
-        $error = "User not found. Please register.";
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE username = ? OR mobile = ?");
+        $stmt->execute([$login_input, $login_input]);
+        $user = $stmt->fetch();
+        
+        if ($user && password_verify($password, $user['password'])) {
+            $_SESSION['user_id'] = $user['id'];
+            $_SESSION['username'] = $user['username'];
+            header("Location: home.php");
+            exit();
+        } else {
+            $error = "Invalid username/mobile number or password.";
+        }
     }
 }
 include 'includes/header.php';
@@ -34,7 +39,8 @@ include 'includes/header.php';
         <?php if(isset($_GET['msg']) && $_GET['msg'] == 'registered') echo "<p class='success'>Registration successful. Please login.</p>"; ?>
         <?php if($error) echo "<p class='error'>$error</p>"; ?>
         <form method="POST" action="">
-            <input type="text" name="username" placeholder="Enter your username" required>
+            <input type="text" name="login_input" placeholder="Username or 10-digit Mobile Number" value="<?php echo isset($_POST['login_input']) ? htmlspecialchars($_POST['login_input']) : ''; ?>" required>
+            <input type="password" name="password" placeholder="Enter your password" required>
             <button type="submit" class="auth-btn">Login</button>
         </form>
         <p class="auth-link">New user? <a href="register.php">Create an account</a></p>
